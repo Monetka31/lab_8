@@ -1,0 +1,59 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+
+entity employees {
+  * id : integer <<PK>>
+  --
+  * name : varchar(120)
+  * email : varchar(150) <<UQ>>
+  * department : varchar(60)
+}
+entity employee_profiles {
+  * employee_id : integer <<PK, FK>>
+  --
+  phone : varchar(30)
+  position : varchar(100)
+}
+entity office_zones {
+  * id : integer <<PK>>
+  --
+  * title : varchar(100) <<UQ>>
+  * floor : smallint
+}
+entity workspaces {
+  * id : integer <<PK>>
+  --
+  * title : varchar(120) <<UQ>>
+  * location : varchar(150)
+  description : text
+  zone_id : integer <<FK>>
+}
+entity equipment {
+  * id : integer <<PK>>
+  --
+  * title : varchar(100) <<UQ>>
+}
+entity workspace_equipment {
+  * workspace_id : integer <<PK, FK>>
+  * equipment_id : integer <<PK, FK>>
+}
+entity bookings {
+  * id : integer <<PK>>
+  --
+  * workspace_id : integer <<FK>>
+  * employee_id : integer <<FK>>
+  * booking_date : date
+  * status : varchar(12)
+  * time_slot : varchar(12)
+  * slot_range : int4range <<GENERATED>>
+}
+
+employees ||--o| employee_profiles : профиль
+employees ||--o{ bookings : создаёт
+workspaces ||--o{ bookings : бронируется
+office_zones |o--o{ workspaces : включает
+workspaces ||--o{ workspace_equipment
+equipment ||--o{ workspace_equipment
+@enduml
